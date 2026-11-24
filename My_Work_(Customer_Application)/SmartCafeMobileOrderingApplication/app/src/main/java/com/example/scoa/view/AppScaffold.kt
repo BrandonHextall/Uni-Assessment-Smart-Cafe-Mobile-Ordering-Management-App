@@ -156,7 +156,7 @@ fun AppScaffold(
                     // Orders button
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         IconButton(
-                            onClick = { /* do something */ },
+                            onClick = { navController.navigate("orders") },
                             modifier = Modifier.size(50.dp)
                         ) {
                             Icon(

@@ -22,7 +22,7 @@ import com.example.scoa.model.entity.OrderItemEntity
         OrderEntity::class,
         OrderItemEntity::class
     ],
-    version = 8
+    version = 11
 )
 @ColumnTypeConverters(ProductConverters::class)
 abstract class CafeDatabase : RoomDatabase() {
@@ -30,6 +30,8 @@ abstract class CafeDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun productDao(): ProductDao
     abstract fun cartDao(): CartDao
+
+    abstract fun orderDao(): OrderDao
 
     companion object {
         // Holds the only database instance shared through the app

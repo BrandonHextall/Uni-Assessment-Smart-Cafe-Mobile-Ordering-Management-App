@@ -347,21 +347,27 @@ Allow customers to add products and specify quantities
 - Corrected subtotal calculation for product quantities
 
 **GitHub commits:**
-- link
+- 9e06cad7718e78ebb32c68736172030121314811
 
-## Development Session 16 – [Date]
+## Development Session 16 – 24/11/2026
 
 **Objectives:**
-- Obj
+- Implement order history functionality
+- Display previous orders and associated products
 
 **Work completed:**
-- Complete
+- Implemented order retrieval functionality
+- Added functionality to retrieve order items associated with individual orders
+- Integrated order history using Jetpack Compose
+- Created order cards displaying order ID, status, price, and individual products
+- Added product images and details to order history cards
 
 **Issues encountered:**
-- None
+- Fixed a Resources$NotFoundException caused by invalid drawable resource IDs
 
 **Outcome:**
-- outcome
+- Successfully implemented main order history display functionality
+- Previous orders now displayed with their associated product information
 
 **GitHub commits:**
 - link

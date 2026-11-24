@@ -23,6 +23,8 @@ import com.example.scoa.view.CheckoutScreen
 import com.example.scoa.view.HomeScreen
 import com.example.scoa.view.StartPage
 import com.example.scoa.view.LoginScreen
+import com.example.scoa.view.OrderConfirmationScreen
+import com.example.scoa.view.OrderHistoryScreen
 import com.example.scoa.view.RegisterScreen
 
 // Application ViewModels
@@ -91,10 +93,27 @@ fun AppNavigation() {
         }
 
         // Cart page
-        composable("cart") { CartScreen (navController = navController)}
+        composable("cart") { CartScreen (navController = navController) }
+
+        // Orders page
+        composable("orders") { OrderHistoryScreen(navController) }
 
         // Checkout page
         composable("checkout") { CheckoutScreen(navController) }
+
+        // Order confirmation page
+        composable("confirmation/{orderID}") { backStackEntry ->
+
+            val orderID = backStackEntry.arguments
+                ?.getString("orderID")?.toIntOrNull()
+
+            if (orderID != null) {
+                OrderConfirmationScreen(
+                    orderID = orderID,
+                    navController = navController
+                )
+            }
+        }
 
         composable("home") { HomeScreen(navController) }
 

@@ -31,17 +31,26 @@ import com.example.scoa.model.database.ProductDao
 import com.example.scoa.model.entity.CartItemEntity
 import com.example.scoa.model.entity.ProductEntity
 import com.example.scoa.model.repository.CartRepository
+import com.example.scoa.model.repository.OrderRepository
 import com.example.scoa.theme.*
 import com.example.scoa.viewmodel.CartViewModel
+import com.example.scoa.viewmodel.OrderViewModel
 
 @Composable
 fun CheckoutScreen(navController: NavController) {
     val context = LocalContext.current
     val db = CafeDatabase.getDatabase(context)
 
-    // Create CartViewModel and CartRepository
+    // Create ViewModels and Repositories
     val cartRepository = remember { CartRepository(db.cartDao(), db.productDao(), db.userDao()) }
     val cartViewModel = remember { CartViewModel(cartRepository) }
+    val orderRepository = remember { OrderRepository(db.orderDao(), db.userDao(), db.cartDao(), db.productDao()) }
+    val orderViewModel = remember { OrderViewModel(orderRepository) }
+
+    val orderID = orderViewModel.orderID.collectAsState().value
+    val isLoading = orderViewModel.isLoading.collectAsState().value
+    val error = orderViewModel.error.collectAsState().value
+
 
     // Create DAO
     val productDao = remember { db.productDao() }
@@ -51,6 +60,15 @@ fun CheckoutScreen(navController: NavController) {
     // Load cart contents when screen first appears
     LaunchedEffect(Unit) {
         cartViewModel.loadCart()
+    }
+
+    // Navigate to confirmation screen when orderID is successfully returned
+    LaunchedEffect(orderID) {
+        if (orderID != null) {
+            navController.navigate("confirmation/$orderID") {
+                popUpTo("checkout") { inclusive = true }
+            }
+        }
     }
 
     Column(
@@ -63,7 +81,7 @@ fun CheckoutScreen(navController: NavController) {
             color = MaterialTheme.colorScheme.onPrimary
         )
 
-        DisplayOrderSummary(cart = userCart, dao = productDao, viewModel = cartViewModel, modifier = Modifier.weight(1f))
+        DisplayOrderSummary(cart = userCart, dao = productDao, viewModel = cartViewModel, orderVM = orderViewModel, navController = navController, modifier = Modifier.weight(1f))
         // List of products in cart without the image and buttons
         // All items will have their details displayed in their own singular row
 
@@ -78,7 +96,7 @@ fun CheckoutScreen(navController: NavController) {
 }
 
 @Composable
-fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: CartViewModel, modifier: Modifier = Modifier) {
+fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: CartViewModel, orderVM: OrderViewModel, navController: NavController, modifier: Modifier = Modifier) {
     // Fees incurred through the app
     val fees = mapOf(
         "Delivery" to 1.5,
@@ -91,6 +109,7 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: 
     LaunchedEffect(cart) { subtotal = cart.sumOf { item -> (dao.getProductById(item.productID)?.price ?: 0.0) * item.quantity } }
 
     val orderTotal = subtotal + fees.values.sum()
+    val isLoading = orderVM.isLoading.collectAsState().value
 
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 50.dp)) {
         // Scrollable section
@@ -193,7 +212,9 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: 
             ) {
 
                 // Cancel
-                Button(onClick = {}) {
+                Button(onClick = {
+                    navController.navigate("cart")
+                }) {
                     Text("Cancel Order",
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onPrimary
@@ -201,8 +222,11 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: 
                 }
 
                 // Confirm
-                Button(onClick = {}) {
-                    Text("Confirm Order",
+                Button(
+                    onClick = { orderVM.insertOrder() },
+                    enabled = !isLoading && cart.isNotEmpty()
+                ) {
+                    Text(if (isLoading) "Placing Order..." else "Confirm Order",
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onPrimary
                     )
