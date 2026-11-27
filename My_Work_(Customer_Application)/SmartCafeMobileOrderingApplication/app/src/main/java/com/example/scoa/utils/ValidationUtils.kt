@@ -1,6 +1,5 @@
 package com.example.scoa.utils
 
-import android.util.Patterns
 val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
 fun validateLogin(

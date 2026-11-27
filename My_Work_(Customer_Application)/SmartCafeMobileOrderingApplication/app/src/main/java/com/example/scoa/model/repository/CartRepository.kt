@@ -1,6 +1,5 @@
 package com.example.scoa.model.repository
 
-import android.util.Log
 import com.example.scoa.model.database.CartDao
 import com.example.scoa.model.database.ProductDao
 import com.example.scoa.model.database.UserDao
@@ -34,24 +33,11 @@ class CartRepository (
 
     // Add product to cart
     suspend fun addToCart(productID: Int, quantity: Int, price: Double): Boolean {
-        Log.d("USER_DEBUG", "All users: ${userDao.getAllUsers()}")
-        // Get current user ID
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return false
         val uid = firebaseUser.uid
-        Log.d("USER_DEBUG", "User ID: $uid")
-
-        Log.d("USER_DEBUG", "User by UID: ${userDao.getUserByUid(uid)}")
-        // Get user by Firebase UID
         val user = userDao.getUserByUid(uid) ?: return false
-
-        // Get user's local ID
         val localID = user.userID
-        Log.d("USER_DEBUG", "User local ID: $localID")
-
-        // Get user's associated cart
         var cart = cartDao.getCartByUserId(localID)
-        Log.d("CART_DEBUG", "User cart: $cart")
-
 
         // Create basket if one doesn't exist
         if (cart == null) {
@@ -77,25 +63,17 @@ class CartRepository (
                     price = price
                 )
             )
-            Log.d("CART_DEBUG", "Insert result: $result")
         }
         return true
     }
 
     // Retrieve all products belonging to a cart
     suspend fun getCartItemsByCartID(): List<CartItemEntity> {
-        println("------------------------------- getCartItemsByCartID -------------------------------")
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return emptyList()
-        Log.d("CART_DEBUG", "Firebase user: $firebaseUser")
         val uid = firebaseUser.uid
-        Log.d("CART_DEBUG", "Firebase UID: $uid")
         val user = userDao.getUserByUid(uid) ?: return emptyList()
-        Log.d("CART_DEBUG", "User: $user")
         val localID = user.userID
-        Log.d("CART_DEBUG", "Local ID: $localID")
         val cart = cartDao.getCartByUserId(localID) ?: return emptyList()
-        Log.d("CART_DEBUG", "Cart: $cart")
-        println("------------------------------------------------------------------------------------------")
 
         return cartDao.getCartItems(cart.cartID)
     }
@@ -112,14 +90,9 @@ class CartRepository (
 
     // Remove product from cart
     suspend fun removeFromCart(productID: Int): Boolean {
-        val firebaseUser = FirebaseAuth.getInstance().currentUser
-            ?: return false
-
-        val user = userDao.getUserByUid(firebaseUser.uid)
-            ?: return false
-
-        val cart = cartDao.getCartByUserId(user.userID)
-            ?: return false
+        val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return false
+        val user = userDao.getUserByUid(firebaseUser.uid) ?: return false
+        val cart = cartDao.getCartByUserId(user.userID) ?: return false
 
         cartDao.removeFromCart(cart.cartID, productID)
 
@@ -135,9 +108,6 @@ class CartRepository (
     suspend fun getCartCost(cartID: Int): Double {
         var total: Double = 0.0
         val cartItems = cartDao.getCartItems(cartID)
-
-        // Debug stuff
-        Log.d("CART_DEBUG", "Cart items: $cartItems")
 
         cartItems.forEach { item ->
             val product = productDao.getProductById(item.productID)
@@ -163,10 +133,4 @@ class CartRepository (
             }
         }
     }
-
-    // -----------------------
-    // TESTING ONLY
-    // -----------------------
-    // Gets all available carts
-    suspend fun getAllCarts(): List<CartEntity> { return cartDao.getAllCarts() }
 }

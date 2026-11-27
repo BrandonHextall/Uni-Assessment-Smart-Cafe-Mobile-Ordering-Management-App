@@ -1,5 +1,6 @@
 package com.example.scoa.model.entity
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
@@ -7,8 +8,14 @@ import androidx.room3.PrimaryKey
 data class OrderEntity (
     @PrimaryKey(autoGenerate = true)
     val orderID: Int = 0,
+    @ColumnInfo("userID")
     val userID: Int,
+    @ColumnInfo("orderDate")
     val orderDate: Long,
+    @ColumnInfo("orderTotal")
     val orderTotal: Double,
-    val orderStatus: String = "Preparing" // Preparing, packing, delivering, delivered
+    @ColumnInfo("orderStatus")
+    val orderStatus: String = "Preparing", // Preparing, packing, delivering, delivered
+    @ColumnInfo("deliveryAddress")
+    val deliveryAddress: String
 )

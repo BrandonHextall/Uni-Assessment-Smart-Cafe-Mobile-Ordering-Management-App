@@ -66,7 +66,10 @@ class RegisterViewModel (application: Application) : AndroidViewModel(applicatio
                                 firebaseUID = uid,
                                 fullName = fullName,
                                 email = email,
-                                deliveryAddress = address
+                                deliveryAddress = address,
+                                termsAccepted = true,
+                                termsVersion = "1.0",
+                                termsAcceptedDate = System.currentTimeMillis()
                             )
 
                             // Attempt to save user to local database

@@ -1,7 +1,5 @@
 package com.example.scoa.view
 
-import android.icu.text.CaseMap
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -28,14 +26,6 @@ fun OrderConfirmationScreen(navController: NavController, orderID: Int) {
             Button(onClick = { navController.navigate("home") }) {
                 Text("Back to Home")
             }
-
-            /* Order details
-            Order number
-            date
-            items
-            total
-            Home button
-             */
         }
     }
 }

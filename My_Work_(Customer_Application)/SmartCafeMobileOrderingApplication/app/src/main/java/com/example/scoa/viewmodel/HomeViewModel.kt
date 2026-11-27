@@ -1,13 +1,11 @@
 package com.example.scoa.viewmodel
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scoa.model.database.CafeDatabase
 import com.example.scoa.model.entity.ProductEntity
 import com.example.scoa.model.entity.UserEntity
-import com.example.scoa.model.initialProducts
 import com.example.scoa.model.repository.ProductRepository
 import com.example.scoa.model.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
-    // Declate database
+    // Declare database
     private val db = CafeDatabase.getDatabase(application)
 
     private val productRepository = ProductRepository(db.productDao())
@@ -40,9 +38,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun loadProducts() {
         viewModelScope.launch {
             _isLoading.value = true
-            Log.d("PROD_DEBUG", "Initial products: ${initialProducts.size}")
             try {// Check how many predefined products exist
-                Log.d("PROD_DEBUG", "Initial products: ${initialProducts.size}")
                 // Populate database if it is currently empty
                 productRepository.initialiseProducts()
 

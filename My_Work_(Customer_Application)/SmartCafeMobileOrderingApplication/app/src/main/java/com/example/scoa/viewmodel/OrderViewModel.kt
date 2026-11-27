@@ -1,12 +1,10 @@
 package com.example.scoa.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scoa.model.entity.OrderEntity
 import com.example.scoa.model.entity.OrderItemEntity
 import com.example.scoa.model.repository.OrderRepository
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,24 +54,20 @@ class OrderViewModel(
             } finally {
                 _isLoading.value = false
             }
-            Log.d("ORDER_DEBUG", "All Orders: ${orderRepository.getAllOrders()}")
         }
     }
 
     fun loadOrderHistory() {
         viewModelScope.launch() {
-            println("------------------------------ loadOrderHistory() ------------------------------")
             _isLoading.value = true
             try {
                 _orderHistory.value = orderRepository.getOrdersByUserId()
-                Log.d("ORDER_DEBUG", "orderHistory value: ${orderHistory.value}")
                 _ordersWithItems.value = _orderHistory.value.map { order ->
                     val orderItems = orderRepository.getOrderItemsByOrderID(order.orderID)
                     Pair(order, orderItems)
                 }
             } catch (e: Exception) {
                 _orderHistory.value = emptyList()
-                Log.e("ORDER_DEBUG", "Error loading order history: ${e.message}")
             } finally {
                 _isLoading.value = false
             }

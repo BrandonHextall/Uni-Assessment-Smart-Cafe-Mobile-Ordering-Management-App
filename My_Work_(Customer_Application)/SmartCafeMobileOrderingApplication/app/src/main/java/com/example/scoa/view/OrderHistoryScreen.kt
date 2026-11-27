@@ -1,6 +1,5 @@
 package com.example.scoa.view
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,7 +70,6 @@ fun DisplayOrderHistory(viewModel: OrderViewModel, productRepo: ProductRepositor
 
 @Composable
 fun CreateOrderCard(order: OrderEntity, items: List<OrderItemEntity>, orderVM: OrderViewModel, productRepo: ProductRepository) {
-    Log.d("ORDER_DEBUG", "--------------------------------------- CreateOrderCard ---------------------------------------")
     // display order items
     Column(
         modifier = Modifier
@@ -82,8 +80,20 @@ fun CreateOrderCard(order: OrderEntity, items: List<OrderItemEntity>, orderVM: O
             .background(color = MaterialTheme.colorScheme.primary),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Order date row
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
+
+            // Converting order date from Long to date
+            val date = java.util.Date(order.orderDate)
+            val format = java.text.SimpleDateFormat("dd/MM/yyyy")
+            val formattedDate = format.format(date)
+            Text("Date: $formattedDate", color = MaterialTheme.colorScheme.onPrimary)
+            Text("Address: ${order.deliveryAddress}", color = MaterialTheme.colorScheme.onPrimary)
+        }
+
         // Order details row
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
+
             Text("ID: ${order.orderID}", color = MaterialTheme.colorScheme.onPrimary)
             Text("Status: ${order.orderStatus}", color = MaterialTheme.colorScheme.onPrimary)
             Text("Total: £${order.orderTotal}", color = MaterialTheme.colorScheme.onPrimary)
@@ -103,9 +113,7 @@ fun CreateOrderCard(order: OrderEntity, items: List<OrderItemEntity>, orderVM: O
                 // Get product from product ID
                 var product: ProductEntity by remember { mutableStateOf(ProductEntity(0, "", "", "", 0.0, "", 0, emptyList())) }
                 LaunchedEffect(item.productID) {
-                    Log.d("ORDER_DEBUG", "Product ID: ${item.productID}")
                     product = productRepo.getProductById(item.productID)!!
-                    Log.d("ORDER_DEBUG", "Product: $product")
                 }
                 val context = LocalContext.current
                 val imageResource = context.resources.getIdentifier(

@@ -1,9 +1,5 @@
 package com.example.scoa.model.repository
 
-import android.util.Log
-import androidx.room3.Index
-import androidx.room3.Query
-import com.example.scoa.model.database.CafeDatabase
 import com.example.scoa.model.database.CartDao
 import com.example.scoa.model.database.OrderDao
 import com.example.scoa.model.database.ProductDao
@@ -51,7 +47,6 @@ class OrderRepository (
             products.add(item to product)
         }
 
-        // Calculate product subtotal
         val subtotal = products.sumOf { (item, product) -> product.price * item.quantity }
 
         // Calculate additional fees
@@ -66,7 +61,8 @@ class OrderRepository (
             userID = user.userID,
             orderDate = System.currentTimeMillis(),
             orderTotal = totalPrice,
-            orderStatus = "Confirmed"
+            orderStatus = "Confirmed",
+            deliveryAddress = user.deliveryAddress
         )
 
         // Insert order and retrieve generated ID
@@ -83,37 +79,22 @@ class OrderRepository (
             )
         }
 
-        // Insert order items
         orderDao.insertOrderItems(orderItems)
-
-        // Clear cart
         cartDao.clearCart(cart.cartID)
 
-        Log.d("ORDER_DEBUG", "Order Items: $orderItems")
-
-        // Return generated order ID
         return orderID
     }
 
     // Retrieve all products belonging to an order
     suspend fun getOrderItemsByOrderID(orderID: Int): List<OrderItemEntity> {
-        println("------------------------------- getOrderItemsByOrderID -------------------------------")
-
         // Initialise variables
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return emptyList()
-        Log.d("CART_DEBUG", "Firebase user: $firebaseUser")
         val uid = firebaseUser.uid
-        Log.d("CART_DEBUG", "Firebase UID: $uid")
         val user = userDao.getUserByUid(uid) ?: return emptyList()
-        Log.d("CART_DEBUG", "User: $user")
         val localID = user.userID
-        Log.d("CART_DEBUG", "Local ID: $localID")
         val order = orderDao.getOrderById(orderID) ?: return emptyList()
 
-        // Validate that orderID belongs to current user
         if (order.userID != localID) return emptyList()
-
-        println("------------------------------------------------------------------------------------------")
         return orderDao.getOrderItems(orderID)
     }
 
@@ -128,15 +109,10 @@ class OrderRepository (
 
     // Get order by User ID
     suspend fun getOrdersByUserId(): List<OrderEntity> {
-        println("------------------------------- getOrdersByUserID -------------------------------")
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return emptyList()
-        Log.d("ORDER_DEBUG", "Firebase user: $firebaseUser")
         val uid = firebaseUser.uid
-        Log.d("ORDER_DEBUG", "Firebase UID: $uid")
         val user = userDao.getUserByUid(uid) ?: return emptyList()
-        Log.d("ORDER_DEBUG", "User: $user")
         val localID = user.userID
-        Log.d("ORDER_DEBUG", "Local ID: $localID")
         return orderDao.getOrdersByUserId(localID)
 
     }
@@ -144,13 +120,5 @@ class OrderRepository (
     // Get orders by their status
     suspend fun getOrdersByStatus(status: String): List<OrderEntity> {
         return orderDao.getOrdersByStatus(status)
-    }
-
-    // -----------------------
-    // TESTING ONLY
-    // -----------------------
-    // Retrieve all orders
-    suspend fun getAllOrders(): List<OrderEntity> {
-        return orderDao.getAllOrders()
     }
 }

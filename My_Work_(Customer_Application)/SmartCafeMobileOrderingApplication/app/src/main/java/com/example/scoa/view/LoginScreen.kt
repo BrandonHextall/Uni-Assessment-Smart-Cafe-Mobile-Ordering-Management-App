@@ -47,52 +47,52 @@ fun LoginScreen(
         }
     }
 
-    // Login screen layout
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)){
+        // Login screen layout
+        Column(modifier = Modifier.fillMaxSize().padding(5.dp).padding(top = 30.dp)) {
+            // Email field
+            OutlinedTextField(
+                value = email,
+                // When value changes, update variable to new value
+                onValueChange = { email = it },
+                label = { Text("Email") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+            )
 
-    // Add placeholder image to page
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),) {
-        // Email field
-        OutlinedTextField(
-            value = email,
-            // When value changes, update variable to new value
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-        )
+            // Password field
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation()
+            )
 
-        // Password field
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation()
-        )
-
-        // Login button
-        Button(
-            onClick = { viewModel.login(email, password) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading
-        ) {
-            if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
-            else Text("Login")
-        }
-
-        // Clickable link to switch to register page
-        Button(onClick = {
-            navController.navigate("register") {
-                // Remove previous destinations from backstack
-                //(basically back button history)
-                popUpTo(0) { inclusive = true }
-
-                // Prevents multiple instances of home screen
-                launchSingleTop = true
+            // Login button
+            Button(
+                onClick = { viewModel.login(email, password) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading
+            ) {
+                if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                else Text("Login")
             }
-        }) { Text("Don't have an account? Register here") }
 
-        // Displays error message when one exists
-        if (error.isNotEmpty()) Text(error)
+            // Clickable link to switch to register page
+            Button(onClick = {
+                navController.navigate("register") {
+                    // Remove previous destinations from backstack
+                    //(basically back button history)
+                    popUpTo(0) { inclusive = true }
+
+                    // Prevents multiple instances of home screen
+                    launchSingleTop = true
+                }
+            }) { Text("Don't have an account? Register here") }
+
+            // Displays error message when one exists
+            if (error.isNotEmpty()) Text(error)
+        }
     }
 }

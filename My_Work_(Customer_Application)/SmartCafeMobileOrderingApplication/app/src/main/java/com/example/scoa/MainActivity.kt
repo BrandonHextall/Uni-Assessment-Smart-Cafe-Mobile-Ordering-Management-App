@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.scoa.theme.AppTheme
+import com.example.scoa.view.AccountScreen
 import com.example.scoa.view.CartScreen
 import com.example.scoa.view.CheckoutScreen
 
@@ -25,6 +26,7 @@ import com.example.scoa.view.StartPage
 import com.example.scoa.view.LoginScreen
 import com.example.scoa.view.OrderConfirmationScreen
 import com.example.scoa.view.OrderHistoryScreen
+import com.example.scoa.view.PrivacyPolicyScreen
 import com.example.scoa.view.RegisterScreen
 
 // Application ViewModels
@@ -92,8 +94,11 @@ fun AppNavigation() {
             )
         }
 
+        // Account page
+        composable("account") { AccountScreen(viewModel(), navController) }
+
         // Cart page
-        composable("cart") { CartScreen (navController = navController) }
+        composable("cart") { CartScreen(navController) }
 
         // Orders page
         composable("orders") { OrderHistoryScreen(navController) }
@@ -114,6 +119,9 @@ fun AppNavigation() {
                 )
             }
         }
+
+        // Privacy Policy
+        composable("privacyPolicy") { PrivacyPolicyScreen(navController) }
 
         composable("home") { HomeScreen(navController) }
 

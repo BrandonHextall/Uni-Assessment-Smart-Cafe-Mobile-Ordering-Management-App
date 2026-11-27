@@ -15,21 +15,20 @@ interface UserDao {
 
     // Retrieves a customer with their UID
     // Null if no matching customer exists
-    @Query("""
-        SELECT * FROM users WHERE firebaseUID = :uid
-        LIMIT 1
-    """)
+    @Query(" SELECT * FROM users WHERE firebaseUID = :uid LIMIT 1")
     suspend fun getUserByUid(uid: String): UserEntity?
 
     // Retrieves customer by their local ID
     // Null if no matching customer exists
-    @Query("""
-        SELECT * FROM users WHERE userID = :id
-        LIMIT 1
-    """)
+    @Query("SELECT * FROM users WHERE userID = :id LIMIT 1")
     suspend fun getUserById(id: Int): UserEntity?
 
     // Retrieves every customer record
     @Query("SELECT * FROM USERS")
     suspend fun getAllUsers(): List<UserEntity>
+
+    // Saves new delivery address to user
+    @Query("UPDATE users SET delivery_address = :newAddress WHERE firebaseUID = :uid")
+    suspend fun updateDeliveryAddress(uid: String, newAddress: String)
+
 }

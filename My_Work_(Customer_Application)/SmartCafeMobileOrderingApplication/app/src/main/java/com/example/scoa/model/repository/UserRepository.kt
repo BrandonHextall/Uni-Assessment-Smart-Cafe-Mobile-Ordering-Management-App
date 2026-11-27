@@ -16,7 +16,7 @@ class UserRepository(
         return userId
     }
 
-    // Retrieve user's local profile using UID
+    // Retrieve user's local profile using Firebase UID
     suspend fun getUserByUid(uid: String): UserEntity? {
         return userDao.getUserByUid(uid)
     }

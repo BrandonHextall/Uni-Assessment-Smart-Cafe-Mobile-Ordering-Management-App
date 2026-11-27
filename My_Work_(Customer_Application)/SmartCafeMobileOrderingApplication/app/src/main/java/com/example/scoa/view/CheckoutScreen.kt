@@ -1,16 +1,13 @@
 package com.example.scoa.view
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,9 +27,12 @@ import com.example.scoa.model.database.CafeDatabase
 import com.example.scoa.model.database.ProductDao
 import com.example.scoa.model.entity.CartItemEntity
 import com.example.scoa.model.entity.ProductEntity
+import com.example.scoa.model.entity.UserEntity
 import com.example.scoa.model.repository.CartRepository
 import com.example.scoa.model.repository.OrderRepository
+import com.example.scoa.model.repository.UserRepository
 import com.example.scoa.theme.*
+import com.example.scoa.viewmodel.AccountViewModel
 import com.example.scoa.viewmodel.CartViewModel
 import com.example.scoa.viewmodel.OrderViewModel
 
@@ -43,23 +43,28 @@ fun CheckoutScreen(navController: NavController) {
 
     // Create ViewModels and Repositories
     val cartRepository = remember { CartRepository(db.cartDao(), db.productDao(), db.userDao()) }
+    val userRepository = remember { UserRepository(db.userDao(), db.cartDao()) }
     val cartViewModel = remember { CartViewModel(cartRepository) }
     val orderRepository = remember { OrderRepository(db.orderDao(), db.userDao(), db.cartDao(), db.productDao()) }
     val orderViewModel = remember { OrderViewModel(orderRepository) }
+    val accountViewModel = remember { AccountViewModel() }
 
     val orderID = orderViewModel.orderID.collectAsState().value
     val isLoading = orderViewModel.isLoading.collectAsState().value
+    val userDetails = accountViewModel.userDetails.collectAsState().value
+    val isEditing = accountViewModel.isEditing.collectAsState().value
     val error = orderViewModel.error.collectAsState().value
-
 
     // Create DAO
     val productDao = remember { db.productDao() }
 
+    var address by remember { mutableStateOf("") }
     val userCart = cartViewModel.cartContents.collectAsState().value
 
     // Load cart contents when screen first appears
     LaunchedEffect(Unit) {
         cartViewModel.loadCart()
+        accountViewModel.getUserDetails(userDao = db.userDao())
     }
 
     // Navigate to confirmation screen when orderID is successfully returned
@@ -81,7 +86,8 @@ fun CheckoutScreen(navController: NavController) {
             color = MaterialTheme.colorScheme.onPrimary
         )
 
-        DisplayOrderSummary(cart = userCart, dao = productDao, viewModel = cartViewModel, orderVM = orderViewModel, navController = navController, modifier = Modifier.weight(1f))
+
+        DisplayOrderSummary(cart = userCart, dao = productDao, cartVM = cartViewModel, orderVM = orderViewModel, accountVM = accountViewModel, db = db, user = userRepository , navController = navController, userDetails = userDetails)
         // List of products in cart without the image and buttons
         // All items will have their details displayed in their own singular row
 
@@ -92,11 +98,19 @@ fun CheckoutScreen(navController: NavController) {
         // Checkbox to save new address to profile
 
         // Button to confirm order
+
+        if (error != "" && error != null)
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Error") },
+                text = { Text(error) },
+                confirmButton = { Button(onClick = { accountViewModel.clearError() }) { Text("Dismiss") } },
+            )
     }
 }
 
 @Composable
-fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: CartViewModel, orderVM: OrderViewModel, navController: NavController, modifier: Modifier = Modifier) {
+fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, cartVM: CartViewModel, orderVM: OrderViewModel, accountVM: AccountViewModel, db: CafeDatabase, user: UserRepository, navController: NavController, userDetails: UserEntity?) {
     // Fees incurred through the app
     val fees = mapOf(
         "Delivery" to 1.5,
@@ -110,10 +124,39 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: 
 
     val orderTotal = subtotal + fees.values.sum()
     val isLoading = orderVM.isLoading.collectAsState().value
+    val isEditing = accountVM.isEditing.collectAsState().value
+    val error = accountVM.error.collectAsState().value
+    var address by remember { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 50.dp)) {
         // Scrollable section
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Delivery address
+            item {
+                if (isEditing) {
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text("New Address") }
+                    )
+                    Button(onClick = {
+                        accountVM.updateDeliveryAddress(db.userDao(), address)
+                    }) {
+                        Text("Save")
+                    }
+                } else {
+                    Text(
+                        "Delivery address: ${userDetails?.deliveryAddress}"
+                    )
+                    Button(onClick = {
+                        address = userDetails?.deliveryAddress ?: ""
+                        accountVM.toggleEdit()
+                    }) {
+                        Text("Edit Address")
+                    }
+                }
+            }
+
             // Item heading
             item {
                 Text(
@@ -155,7 +198,7 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, viewModel: 
 
             // Cart product display
             items(cart.size, key = { cart[it].productID }) { product ->
-                DisplayItemSummary(item = cart[product], dao = dao, viewModel = viewModel)
+                DisplayItemSummary(item = cart[product], dao = dao, viewModel = cartVM)
             }
 
             // Subtotal display

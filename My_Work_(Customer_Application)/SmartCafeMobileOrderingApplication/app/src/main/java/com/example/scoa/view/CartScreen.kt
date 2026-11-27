@@ -1,6 +1,5 @@
 package com.example.scoa.view
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,14 +21,10 @@ import com.example.scoa.model.database.CafeDatabase
 import com.example.scoa.model.repository.CartRepository
 import com.example.scoa.viewmodel.CartViewModel
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
-import com.example.scoa.model.database.ProductDao
 import com.example.scoa.model.entity.CartItemEntity
 import com.example.scoa.model.entity.ProductEntity
 
@@ -65,8 +60,6 @@ fun CartScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text("Your Cart", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
-
-            Log.d("CART_SCREEN_DEBUG", "User cart: $userCart")
 
             if (userCart.isEmpty()) Text("Your cart is currently empty.", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
             else {

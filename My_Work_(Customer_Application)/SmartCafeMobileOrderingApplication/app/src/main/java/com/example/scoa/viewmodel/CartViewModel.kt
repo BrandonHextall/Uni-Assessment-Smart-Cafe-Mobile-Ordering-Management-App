@@ -1,6 +1,5 @@
 package com.example.scoa.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scoa.model.entity.CartItemEntity
@@ -31,7 +30,6 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
     val cartItemsWithProducts = _cartItemsWithProducts.asStateFlow()
 
     fun addToCart(productID: Int, quantity: Int, price: Double) {
-        Log.d("CART_DEBUG", "Product: $productID, Quantity: $quantity")
         if (quantity < 1) return
         viewModelScope.launch(Dispatchers.IO) {
             _isLoading.value = true
@@ -41,16 +39,12 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
 
     fun loadCart() {
         viewModelScope.launch(Dispatchers.IO) {
-            println("------------------------------ loadCart() ------------------------------")
             _isLoading.value = true
             try {
-                Log.d("CART_DEBUG", "getCartItems value: ${cartRepository.getCartItemsByCartID().toList()}")
                 _cartContents.value = cartRepository.getCartItemsByCartID()
-                Log.d("CART_DEBUG", "cartContents value: ${cartContents.value}")
 
             } catch (e: Exception) {
                 _cartContents.value = emptyList()
-                Log.e("CART_DEBUG", "Error loading cart: ${e.message}")
             } finally {
                 _isLoading.value = false
                 _cartItemsWithProducts.value = cartRepository.getCartItemsWithProducts(_cartContents.value)
@@ -64,7 +58,6 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
                 cartRepository.removeFromCart(prodID)
                 loadCart()
             } catch (e: Exception) {
-                Log.e("CART_DEBUG", "Failed to remove item", e)
             }
         }
     }
@@ -76,7 +69,6 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
                 cartRepository.updateCartItemQuantity(item.cartID, item.productID, item.quantity + 1)
                 loadCart()
             } catch (e: Exception) {
-                Log.e("CART_DEBUG", "Failed to increment quantity", e)
             }
         }
     }
@@ -90,7 +82,6 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
                     loadCart()
                 }
             } catch (e: Exception) {
-                Log.e("CART_DEBUG", "Failed to decrement quantity", e)
             }
         }
     }

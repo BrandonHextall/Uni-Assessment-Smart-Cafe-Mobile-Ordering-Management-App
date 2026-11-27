@@ -370,9 +370,109 @@ Allow customers to add products and specify quantities
 - Previous orders now displayed with their associated product information
 
 **GitHub commits:**
+- c37ea6aebfeff9698cfde41c48f38f9a2f6bc9ae
+
+## Development Session 17 – 27/11/2026
+
+**Objectives:**
+- Finish developing order history functionality
+- Improve presentation and layout of previous orders
+- Implement account screen
+- Begin implementing privacy policy and terms & conditions acceptance
+- Improve address validation
+
+**Work completed:**
+- Implemented retrieval of order items associated with each order using _OrderDao_ and _OrderRepository_
+- Updated _OrderHistoryScreen_ to display previous orders using a *LazyColumn*
+- Created order cards to display order details and products
+- Styled order cards
+- Fixed *LaunchedEffect* repeateadly triggering by using order ID as its key
+- Updated _updateDeliveryAddress()_ to handle validation and database updates
+- Added exception handling to display an error if the database update fails
+
+**Issues encountered:**
+- *LaunchedEffect* repeatedly executing due to an unsuitable key
+- Address text field disappearing immediately after clicking the save button regardless of validation outcome
+
+**Outcome:**
+- Order history screen can display previous orders and their assoicated products
+- Improved layout and appearance of individual order cards
+- Resolved several UI and resource-loading issues, improving overall reliability of the order history screen
+- Address editing now remains active when validation or database updates fail
+- Editing interface only closes after a successful address update
+
+**GitHub commits:**
 - link
 
 ## Development Session 17 – [Date]
+
+**Objectives:**
+- Obj
+
+**Work completed:**
+- Complete
+
+**Issues encountered:**
+- None
+
+**Outcome:**
+- outcome
+
+**GitHub commits:**
+- link
+
+## Development Session 18 – [Date]
+
+**Objectives:**
+- Obj
+
+**Work completed:**
+- Complete
+
+**Issues encountered:**
+- None
+
+**Outcome:**
+- outcome
+
+**GitHub commits:**
+- link
+
+## Development Session 19 – [Date]
+
+**Objectives:**
+- Obj
+
+**Work completed:**
+- Complete
+
+**Issues encountered:**
+- None
+
+**Outcome:**
+- outcome
+
+**GitHub commits:**
+- link
+
+## Development Session 20 – [Date]
+
+**Objectives:**
+- Obj
+
+**Work completed:**
+- Complete
+
+**Issues encountered:**
+- None
+
+**Outcome:**
+- outcome
+
+**GitHub commits:**
+- link
+
+## Development Session 21 – [Date]
 
 **Objectives:**
 - Obj
