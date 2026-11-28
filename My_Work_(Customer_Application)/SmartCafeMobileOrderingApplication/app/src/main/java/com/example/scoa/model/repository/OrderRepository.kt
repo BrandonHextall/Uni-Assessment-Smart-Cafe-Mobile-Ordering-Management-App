@@ -9,6 +9,8 @@ import com.example.scoa.model.database.UserDao
 import com.example.scoa.model.entity.CartItemEntity
 import com.example.scoa.model.entity.OrderItemEntity
 import com.example.scoa.model.entity.ProductEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 class OrderRepository (
     private val orderDao: OrderDao,
@@ -104,6 +106,13 @@ class OrderRepository (
 
     // Get order by order ID
     suspend fun getOrderById(orderID: Int): OrderEntity? {
+        // Initialise variables
+        val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return null
+        val uid = firebaseUser.uid
+        val user = userDao.getUserByUid(uid) ?: return null
+        val localID = user.userID
+        val order = orderDao.getOrderById(orderID) ?: return null
+        if (order.userID != localID) return null
         return orderDao.getOrderById(orderID)
     }
 
@@ -118,7 +127,9 @@ class OrderRepository (
     }
 
     // Get orders by their status
-    suspend fun getOrdersByStatus(status: String): List<OrderEntity> {
-        return orderDao.getOrdersByStatus(status)
+    suspend fun observeOrdersByUid(): Flow<List<OrderEntity>> {
+        // Get Firebase ID
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return flowOf(emptyList())
+        return orderDao.observeOrdersByUid(uid)
     }
 }

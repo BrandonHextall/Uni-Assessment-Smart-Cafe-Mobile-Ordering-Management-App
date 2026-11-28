@@ -18,13 +18,12 @@ val pinyon = FontFamily(
 // Defines app's typography
 val typography = Typography(
     titleLarge = TextStyle(
-        fontFamily = pinyon,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
-        fontSize = 55.sp
+        fontSize = 40.sp
     ),
     // Large heading
     headlineLarge = TextStyle(
-        fontFamily = pinyon,
         fontWeight = FontWeight.Normal,
         fontSize = 30.sp
     ),

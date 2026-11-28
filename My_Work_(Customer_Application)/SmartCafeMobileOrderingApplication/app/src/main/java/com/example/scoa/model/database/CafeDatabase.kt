@@ -22,7 +22,7 @@ import com.example.scoa.model.entity.OrderItemEntity
         OrderEntity::class,
         OrderItemEntity::class
     ],
-    version = 14
+    version = 15
 )
 @ColumnTypeConverters(ProductConverters::class)
 abstract class CafeDatabase : RoomDatabase() {
@@ -36,22 +36,21 @@ abstract class CafeDatabase : RoomDatabase() {
     companion object {
         // Holds the only database instance shared through the app
         @Volatile
-        private var INSTANCE: CafeDatabase? = null
+        private var instance: CafeDatabase? = null
 
         // Returns existing database instance
         // or creates one if it's the first time accessing the database
         fun getDatabase(context: Context): CafeDatabase {
-            return INSTANCE ?: synchronized(this) {
+            return instance ?: synchronized(this) {
                 // Creates SQLite database using application context
                 val db = Room.databaseBuilder (
                     context.applicationContext,
                     CafeDatabase::class.java,
                     "cafe_database"
-                ) .fallbackToDestructiveMigration(true)
-                    .build()
+                ).build()
 
                 // Save instance for reuse
-                INSTANCE = db
+                instance = db
                 db
             }
         }

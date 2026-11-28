@@ -6,6 +6,7 @@ import androidx.room3.Query
 import androidx.room3.Update
 import com.example.scoa.model.entity.OrderEntity
 import com.example.scoa.model.entity.OrderItemEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OrderDao {
@@ -32,7 +33,7 @@ interface OrderDao {
 
     // Get orders by their status
     @Query("SELECT * FROM orders WHERE orderStatus = :status")
-    suspend fun getOrdersByStatus(status: String): List<OrderEntity>
+    fun getOrdersByStatus(status: String): Flow<List<OrderEntity>>
 
     // -----------------------
     // ORDER ITEM OPERATIONS
@@ -49,6 +50,10 @@ interface OrderDao {
     // Get every order item
     @Query("SELECT * FROM order_items")
     suspend fun getAllOrderItems(): List<OrderItemEntity>
+
+    // Observes order statuses
+    @Query("SELECT orders.* FROM orders JOIN users ON orders.userID = users.userID WHERE users.firebaseUID = :uid ORDER BY orders.orderDate DESC, orders.orderID DESC")
+    fun observeOrdersByUid(uid: String): Flow<List<OrderEntity>>
 
 
     // -----------------------

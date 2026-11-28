@@ -78,4 +78,10 @@ class OrderViewModel(
     suspend fun getOrderItems(orderID: Int): List<OrderItemEntity> {
         return orderRepository.getOrderItemsByOrderID(orderID)
     }
+
+    suspend fun observeOrderHistory() {
+        orderRepository.observeOrdersByUid().collect { orders ->
+            _orderHistory.value = orders
+        }
+    }
 }

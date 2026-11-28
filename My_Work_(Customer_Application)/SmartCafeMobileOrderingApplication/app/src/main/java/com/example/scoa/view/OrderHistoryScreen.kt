@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.scoa.model.database.CafeDatabase
@@ -28,7 +29,7 @@ import com.example.scoa.viewmodel.OrderViewModel
 
 @Composable
 fun OrderHistoryScreen(navController: NavController) {
-    AppScaffold(navController, content = {
+    AppScaffold(navController) { innerPadding ->
         val context = LocalContext.current
         val db = CafeDatabase.getDatabase(context)
 
@@ -40,17 +41,18 @@ fun OrderHistoryScreen(navController: NavController) {
 
         // Load order history when screen first appears
         LaunchedEffect(Unit) {
-            orderViewModel.loadOrderHistory()
+            //orderViewModel.loadOrderHistory()
+            orderViewModel.observeOrderHistory()
         }
-        DisplayOrderHistory(orderViewModel, productRepo)
-    })
+        DisplayOrderHistory(orderViewModel, productRepo, innerPadding)
+    }
 }
 
 @Composable
-fun DisplayOrderHistory(viewModel: OrderViewModel, productRepo: ProductRepository) {
+fun DisplayOrderHistory(viewModel: OrderViewModel, productRepo: ProductRepository, paddingValues: PaddingValues) {
     val orderHistory by viewModel.orderHistory.collectAsState()
     LazyColumn(
-        modifier = Modifier.padding(5.dp, 30.dp),
+        modifier = Modifier.padding(paddingValues).padding(horizontal = 5.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -75,20 +77,23 @@ fun CreateOrderCard(order: OrderEntity, items: List<OrderItemEntity>, orderVM: O
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .border(1.dp, Color.Blue)
             .clip(RoundedCornerShape(10.dp))
             .background(color = MaterialTheme.colorScheme.primary),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Order date row
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
+        // Order date column
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
 
             // Converting order date from Long to date
             val date = java.util.Date(order.orderDate)
             val format = java.text.SimpleDateFormat("dd/MM/yyyy")
             val formattedDate = format.format(date)
             Text("Date: $formattedDate", color = MaterialTheme.colorScheme.onPrimary)
-            Text("Address: ${order.deliveryAddress}", color = MaterialTheme.colorScheme.onPrimary)
+        }
+
+        // Delivery address column
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
+            Text("Address: ${order.deliveryAddress}", color = MaterialTheme.colorScheme.onPrimary, textAlign = TextAlign.Center)
         }
 
         // Order details row

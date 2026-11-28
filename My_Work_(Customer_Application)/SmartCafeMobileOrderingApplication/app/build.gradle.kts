@@ -20,6 +20,9 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        //Geoapify API key
+        manifestPlaceholders["geoapifyApiKey"] = providers.gradleProperty("GEOAPIFY_API_KEY").orElse("").get() //"3a5b101786dd4bf0b762f6f9caaabb79" is actual API key
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -102,18 +105,19 @@ dependencies {
 
     // Cloud Firestore
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-functions:23.0.0")
 
     // Room dependencies
     implementation("androidx.room3:room3-runtime:3.0.3")
     ksp("androidx.room3:room3-compiler:3.0.3")
 
     // Room testing
-    androidTestImplementation("androidx.room3:room3-testing:3.0.3")
+    //androidTestImplementation("androidx.room3:room3-testing:3.0.3")
 
     // Android instrumented testing
-    androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    //androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    //androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    //androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

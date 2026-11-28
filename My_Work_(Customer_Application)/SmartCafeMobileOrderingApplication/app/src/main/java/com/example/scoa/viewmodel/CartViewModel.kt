@@ -10,11 +10,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
     // Tracks whether product was successfully added
     private val _addSuccess = MutableStateFlow<Boolean>(false)
     val addSuccess: StateFlow<Boolean> = _addSuccess.asStateFlow()
+
+    // Holds error values#
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
 
     // Tracks whether the operation is currently running
     private val _isLoading = MutableStateFlow(false)
@@ -30,10 +36,25 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
     val cartItemsWithProducts = _cartItemsWithProducts.asStateFlow()
 
     fun addToCart(productID: Int, quantity: Int, price: Double) {
-        if (quantity < 1) return
+        // Set loading before launching so a quick second tap is ignored
+        if (quantity < 1 || _isLoading.value) return
+        _isLoading.value = true
+        resetAddState()
+
         viewModelScope.launch(Dispatchers.IO) {
-            _isLoading.value = true
-            _addSuccess.value = cartRepository.addToCart(productID, quantity, price)
+            try {
+                _addSuccess.value = cartRepository.addToCart(productID, quantity, price)
+
+                if (!_addSuccess.value) _error.value = "Could not add this item. Please check its availability and that you are signed in."
+
+            // Throws error if coroutine is cancelled
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _error.value = e.message
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 
@@ -87,5 +108,8 @@ class CartViewModel (private val cartRepository: CartRepository): ViewModel() {
     }
 
     // Resets result after displaying feedback
-    fun resetAddState() { _addSuccess.value = false }
+    fun resetAddState() {
+        _addSuccess.value = false
+        _error.value = null
+    }
 }

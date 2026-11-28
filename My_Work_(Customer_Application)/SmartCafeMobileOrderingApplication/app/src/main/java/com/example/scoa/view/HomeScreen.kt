@@ -2,6 +2,8 @@ package com.example.scoa.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.*
@@ -22,6 +24,7 @@ import com.example.scoa.model.database.CafeDatabase
 import com.example.scoa.model.entity.ProductEntity
 import com.example.scoa.model.repository.CartRepository
 import com.example.scoa.theme.typography
+import com.example.scoa.utils.isAvailable
 import com.example.scoa.viewmodel.CartViewModel
 import com.example.scoa.viewmodel.HomeViewModel
 
@@ -37,6 +40,13 @@ import com.example.scoa.viewmodel.HomeViewModel
  */
 var productQuantity = 1
 
+private val categoryNames = mapOf(
+    1 to "Sandwiches",
+    2 to "Cold drinks",
+    3 to "Hot drinks",
+    4 to "Soup"
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(navController: NavController, viewModel: HomeViewModel = viewModel()) {
@@ -47,6 +57,21 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = viewMode
     val products by viewModel.products.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+
+    // Search menu variables
+    var searchText by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf<Int?>(null) }
+    val query = searchText.trim()
+
+    // Stores visible products based on search entry and category selection
+    val visibleProducts = remember(products, query, selectedCategory) {
+        products.filter { product ->
+            val matchesCategory = selectedCategory == null || product.category == selectedCategory
+            val matchesQuery = product.name.contains(query, ignoreCase = true) ||
+                product.description.contains(query, ignoreCase = true)
+            matchesCategory && matchesQuery
+        }
+    }
 
     // Create CartViewModel and CartRepository
     val cartRepository = remember { CartRepository(db.cartDao(), db.productDao(), db.userDao()) }
@@ -67,7 +92,36 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = viewMode
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = "Browse Products", style = MaterialTheme.typography.bodyLarge)
+            Text(text = "Browse Products", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimary)
+
+            // Search input field
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                label = { Text("Search menu") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Row for filtering buttons
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // FilterChip is basically a selectable button that declares which item is to be used
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text("All") }
+                )
+                categoryNames.forEach { (id, name) ->
+                    FilterChip(
+                        selected = selectedCategory == id,
+                        onClick = { selectedCategory = id },
+                        label = { Text(name) }
+                    )
+                }
+            }
 
             // Displays loading indicator.
             if (isLoading) CircularProgressIndicator()
@@ -77,10 +131,11 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = viewMode
 
             // Displays a message if no products are found.
             else if (products.isEmpty()) Text("No products found")
+            else if (visibleProducts.isEmpty()) Text("No products match your search and category.")
 
             // Displays retrieved products.
             else {
-                MakeProductGrid(products, onProductClick = { product -> selectedProduct = product })
+                MakeProductGrid(visibleProducts, onProductClick = { product -> selectedProduct = product })
 
                 selectedProduct?.let { product ->
                     ProductPopup(
@@ -153,6 +208,13 @@ fun ProductPopup(product: ProductEntity, cartViewModel: CartViewModel, onDismiss
     // LocalContext retrieves Android app resources like Drawable images, Strings, Colours and application information
     val context = LocalContext.current
     var quantity by rememberSaveable(product.productID) { mutableIntStateOf(1) }
+    val available = product.isAvailable()
+    val isLoading by cartViewModel.isLoading.collectAsStateWithLifecycle()
+    val error by cartViewModel.error.collectAsStateWithLifecycle()
+    val addSuccess by cartViewModel.addSuccess.collectAsStateWithLifecycle()
+
+    // Close popup only after repository confirms that the item was added
+    LaunchedEffect(addSuccess) { if (addSuccess) onDismiss() }
 
     // Gets image associated with Product
     val imageResource = remember(product.imageName) {
@@ -167,12 +229,10 @@ fun ProductPopup(product: ProductEntity, cartViewModel: CartViewModel, onDismiss
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
-                onClick = {
-                    // Add product to basket
-                    cartViewModel.addToCart(product.productID, quantity, product.price)
-                    onDismiss()
-                }
-            ) { Text("Add to basket") }
+                // Add product to basket
+                onClick = { cartViewModel.addToCart(product.productID, quantity, product.price) },
+                enabled = !isLoading && available
+            ) { Text(if (isLoading) "Adding..." else "Add to basket") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Dismiss") } },
         text = {
@@ -191,7 +251,9 @@ fun ProductPopup(product: ProductEntity, cartViewModel: CartViewModel, onDismiss
                 Text("Price: £%.2f".format(product.price))
                 Text(if (product.allergens.isEmpty()) "None" else "Allergens: ${product.allergens.joinToString(", ")}")
                 Text("Availability: ${product.availability}")
-                Text("Category: ${product.category}") // Needs to be modified to retrieve category from Firebase
+                if (!available) Text("This product is not available right now.", color = MaterialTheme.colorScheme.error)
+                if (error?.isNotEmpty() ?: false) Text(error ?: "", color = MaterialTheme.colorScheme.error)
+                Text("Category: ${categoryNames[product.category] ?: "Other"}")
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

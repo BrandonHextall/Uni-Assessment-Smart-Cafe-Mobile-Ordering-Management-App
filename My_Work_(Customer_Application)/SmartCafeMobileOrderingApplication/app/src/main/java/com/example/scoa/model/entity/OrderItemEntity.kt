@@ -2,12 +2,16 @@ package com.example.scoa.model.entity
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
+import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 @Entity(
     tableName = "order_items",
-    indices = [Index(value = ["orderID", "productID"], unique = true)]
+    foreignKeys = [
+        ForeignKey(entity = OrderEntity::class, parentColumns = ["orderID"], childColumns = ["orderID"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = ProductEntity::class, parentColumns = ["productID"], childColumns = ["productID"], onDelete = ForeignKey.RESTRICT)
+    ], indices = [Index(value = ["orderID", "productID"], unique = true), Index(value = ["productID"])]
 )
 data class OrderItemEntity(
     @PrimaryKey(autoGenerate = true)

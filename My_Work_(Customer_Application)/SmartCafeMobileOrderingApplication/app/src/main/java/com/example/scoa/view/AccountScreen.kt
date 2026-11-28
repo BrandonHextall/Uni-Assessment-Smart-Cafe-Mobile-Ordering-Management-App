@@ -1,6 +1,8 @@
 package com.example.scoa.view
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -16,6 +18,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.scoa.model.database.CafeDatabase
@@ -41,7 +44,8 @@ fun AccountScreen(viewModel: AccountViewModel, navController: NavController) {
 
     AppScaffold(navController) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+                .imePadding().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -62,7 +66,8 @@ fun AccountScreen(viewModel: AccountViewModel, navController: NavController) {
             Spacer(spacerModifier)
 
             if (isEditing) {
-                OutlinedTextField(
+                // Special field for delivery address autocompletion
+                DeliveryAddressField(
                     modifier = Modifier.width(300.dp),
                     value = address,
                     onValueChange = { address = it },
@@ -78,7 +83,7 @@ fun AccountScreen(viewModel: AccountViewModel, navController: NavController) {
                     Text("Save", fontSize = MaterialTheme.typography.bodyLarge.fontSize)
                 }
             } else {
-                Text("Address: ${userDetails?.deliveryAddress}", color = textDark, fontSize = MaterialTheme.typography.bodyLarge.fontSize)
+                Text("Address: ${userDetails?.deliveryAddress}", color = textDark, fontSize = MaterialTheme.typography.bodyLarge.fontSize, textAlign = TextAlign.Center)
 
                 Spacer(spacerModifier)
 

@@ -6,6 +6,7 @@ import com.example.scoa.model.database.UserDao
 import com.example.scoa.model.entity.CartEntity
 import com.example.scoa.model.entity.CartItemEntity
 import com.example.scoa.model.entity.ProductEntity
+import com.example.scoa.utils.isAvailable
 import com.google.firebase.auth.FirebaseAuth
 
 class CartRepository (
@@ -36,6 +37,11 @@ class CartRepository (
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return false
         val uid = firebaseUser.uid
         val user = userDao.getUserByUid(uid) ?: return false
+        val product = productDao.getProductById(productID) ?: return false
+
+        // Check if product is available
+        if (!product.isAvailable()) return false
+
         val localID = user.userID
         var cart = cartDao.getCartByUserId(localID)
 
@@ -63,6 +69,9 @@ class CartRepository (
                     price = price
                 )
             )
+
+            // The DAO returns -1 when it ignores a conflicting insert.
+            if (result == -1L) return false
         }
         return true
     }

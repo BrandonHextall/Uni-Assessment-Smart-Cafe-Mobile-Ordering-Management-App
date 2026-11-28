@@ -59,10 +59,10 @@ fun CartScreen(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Your Cart", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
-
             if (userCart.isEmpty()) Text("Your cart is currently empty.", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
-            else {
+            else{
+                Text("Your Cart", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
+
                 DisplayCartContents(cart = cartWithProducts, viewModel = cartViewModel, modifier = Modifier.weight(1f))
 
                 // Subtotal

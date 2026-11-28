@@ -402,41 +402,39 @@ Allow customers to add products and specify quantities
 - Editing interface only closes after a successful address update
 
 **GitHub commits:**
-- link
+- c475aed36fdedbf1ef7d58ec328ba32db8a6a16d
 
-## Development Session 17 – [Date]
-
-**Objectives:**
-- Obj
-
-**Work completed:**
-- Complete
-
-**Issues encountered:**
-- None
-
-**Outcome:**
-- outcome
-
-**GitHub commits:**
-- link
-
-## Development Session 18 – [Date]
+## Development Session 18 – 28/11/2026
 
 **Objectives:**
-- Obj
+- Implement UK address autocomplete
+- Implement order status update and notification demo
+- Add menu search and filtering
+- Implement availability checking
+- Bring my current PRD up to speed with project
 
 **Work completed:**
-- Complete
+- Integrated Geoapify API into registration, account page, and checkout page. Modified the separate dialog page to be a dropdown from the initial input box
+- Added itemised confirmation screen.
+- Implemented order history updates
+- Implemented a 30-second demo timer where the order statuses auto-update to demonstrate the notifications feature
+- Added product and description searching
+- Added category filtering
+- Implemented product availability checking
 
 **Issues encountered:**
-- None
+- Order history began returning an empty list due to passing Firebase UID into order-status query
+- Demo timer mixed seconds and miliseconds
+- Navigation content covered notification banner
 
 **Outcome:**
-- outcome
+- Verified order query
+- Verified menu filtering
+- Verified all demo timing thresholds
+- Address lookup and notificatoin display are fully functional and demonstratable
 
 **GitHub commits:**
-- link
+- 14854ebaa5c1809bb6c0c2e0997ad4d71ad6c80f
 
 ## Development Session 19 – [Date]
 
@@ -473,6 +471,23 @@ Allow customers to add products and specify quantities
 - link
 
 ## Development Session 21 – [Date]
+
+**Objectives:**
+- Obj
+
+**Work completed:**
+- Complete
+
+**Issues encountered:**
+- None
+
+**Outcome:**
+- outcome
+
+**GitHub commits:**
+- link
+
+## Development Session 22 – [Date]
 
 **Objectives:**
 - Obj

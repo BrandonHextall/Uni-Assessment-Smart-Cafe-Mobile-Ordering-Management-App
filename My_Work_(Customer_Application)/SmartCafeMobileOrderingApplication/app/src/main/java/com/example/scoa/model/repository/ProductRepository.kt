@@ -7,7 +7,7 @@ import com.example.scoa.model.initialProducts
 // Retrieves products from database
 class ProductRepository (private val productDao: ProductDao) {
 
-    // Populate the database if it doesn't contain any products
+    // Populate the SQL database if it doesn't contain any products
     suspend fun initialiseProducts() {
 
         val existingProducts = productDao.getAllProducts()
@@ -37,7 +37,6 @@ class ProductRepository (private val productDao: ProductDao) {
     suspend fun getProductPrice(id: Int): Double {
         return productDao.getProductPrice(id)
     }
-
 
     // Retrieve product by ID
     suspend fun getProductById(id: Int): ProductEntity? {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +37,7 @@ import com.example.scoa.viewmodel.OrderViewModel
 
 @Composable
 fun CheckoutScreen(navController: NavController) {
+    // Allows access to app's database
     val context = LocalContext.current
     val db = CafeDatabase.getDatabase(context)
 
@@ -49,6 +49,7 @@ fun CheckoutScreen(navController: NavController) {
     val orderViewModel = remember { OrderViewModel(orderRepository) }
     val accountViewModel = remember { AccountViewModel() }
 
+    // Observe ViewModels so the screen updates when the order or account changes
     val orderID = orderViewModel.orderID.collectAsState().value
     val isLoading = orderViewModel.isLoading.collectAsState().value
     val userDetails = accountViewModel.userDetails.collectAsState().value
@@ -64,6 +65,7 @@ fun CheckoutScreen(navController: NavController) {
     // Load cart contents when screen first appears
     LaunchedEffect(Unit) {
         cartViewModel.loadCart()
+        // Load saved delivery address for order summary
         accountViewModel.getUserDetails(userDao = db.userDao())
     }
 
@@ -71,6 +73,7 @@ fun CheckoutScreen(navController: NavController) {
     LaunchedEffect(orderID) {
         if (orderID != null) {
             navController.navigate("confirmation/$orderID") {
+                // Remove checkout from back stack when order is placed
                 popUpTo("checkout") { inclusive = true }
             }
         }
@@ -120,6 +123,7 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, cartVM: Car
 
     // Calculate product subtotal using ProductDao
     var subtotal by remember { mutableStateOf(0.0) }
+    // Recalculate subtotal when cart changes
     LaunchedEffect(cart) { subtotal = cart.sumOf { item -> (dao.getProductById(item.productID)?.price ?: 0.0) * item.quantity } }
 
     val orderTotal = subtotal + fees.values.sum()
@@ -134,7 +138,7 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, cartVM: Car
             // Delivery address
             item {
                 if (isEditing) {
-                    OutlinedTextField(
+                    DeliveryAddressField(
                         value = address,
                         onValueChange = { address = it },
                         label = { Text("New Address") }
@@ -143,6 +147,9 @@ fun DisplayOrderSummary(cart: List<CartItemEntity>, dao: ProductDao, cartVM: Car
                         accountVM.updateDeliveryAddress(db.userDao(), address)
                     }) {
                         Text("Save")
+                    }
+                    if (error.isNotEmpty()) {
+                        Text(error, color = MaterialTheme.colorScheme.error)
                     }
                 } else {
                     Text(

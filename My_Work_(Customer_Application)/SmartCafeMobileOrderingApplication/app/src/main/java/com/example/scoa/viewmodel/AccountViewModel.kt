@@ -40,13 +40,11 @@ class AccountViewModel: ViewModel() {
     fun updateDeliveryAddress(userDao: UserDao, newAddress: String) {
         viewModelScope.launch {
             // Address validation
-            if (newAddress.isEmpty()) {
+            if (newAddress.isBlank()) {
                 _error.value = "Address cannot be empty"
                 return@launch
-            } else if (newAddress.contains("[!\"#$%£×&'•()○●□■♤♡◇♧☆▪¤《》¡¿*₩°+¥-÷./:€;\\\\<=>?@\\[\\]^_`{|}~]".toRegex())) {
-                _error.value = "Address cannot contain special characters other than a comma"
-                return@launch
-            } else _error.value = ""
+            }
+            _error.value = ""
 
             val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return@launch
             val uid = firebaseUser.uid

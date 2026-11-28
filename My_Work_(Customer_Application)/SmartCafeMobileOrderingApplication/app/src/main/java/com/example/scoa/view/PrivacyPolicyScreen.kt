@@ -114,6 +114,12 @@ fun PrivacyPolicyScreen(navController: NavController) {
                     necessary to operate the application. The providers
                     and purposes of any such processing should be
                     identified in this policy.
+
+                    If you use address search, the app sends the
+                    search text you enter to Geoapify to find
+                    matching addresses.
+                    As you type in the delivery address, the app sends the address text
+                    to Geoapify to find matching addresses.
                 """.trimIndent()
             )
 
